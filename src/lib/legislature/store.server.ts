@@ -16,8 +16,10 @@ import { memberMatches, memberTerms } from "./member-query";
 import { compareBills } from "./sort";
 import type { Outcome } from "./plain";
 import type {
+  AheadSearch,
   Bill,
   BillSearch,
+  Hearing,
   HearingSearch,
   Meeting,
 } from "./types";
@@ -518,4 +520,98 @@ export function getWeek() {
 
 function weekHit(bill: Bill, day: string) {
   return { ...billHit(bill), day };
+}
+
+/** The longest range Week ahead will list at once. */
+const AHEAD_MAX_DAYS = 92;
+
+const hearingChambers = new Map<Hearing, "H" | "S" | "">();
+
+/**
+ * Which chamber holds a hearing. A hearing parsed from the docket takes the
+ * chamber of that docket line. A hearing from the bill record takes the
+ * chamber of the bill's current committee, then the chamber it started in.
+ */
+function hearingChamber(hearing: Hearing, bill: Bill): "H" | "S" | "" {
+  const cached = hearingChambers.get(hearing);
+  if (cached !== undefined) return cached;
+  const line = hearing.source === "docket" ? (dockets[bill.id] ?? []).find((entry) => entry.text.includes(hearing.detail)) : undefined;
+  const body = line?.body === "H" || line?.body === "S" ? line.body : "";
+  const lead = committeeChamber(bill.currentCommittee);
+  const chamber = body || (lead === "House" ? "H" : lead === "Senate" ? "S" : bill.origin === "H" || bill.origin === "S" ? bill.origin : "");
+  hearingChambers.set(hearing, chamber);
+  return chamber;
+}
+
+export function getAhead(query: AheadSearch) {
+  const today = todayInConcord();
+  const from = query.from || today;
+  let to = query.to || addDays(from, 6);
+  if (to < from) to = from;
+  if (to > addDays(from, AHEAD_MAX_DAYS - 1)) to = addDays(from, AHEAD_MAX_DAYS - 1);
+  const member = query.member ? membersById.get(query.member) : undefined;
+
+  let newest = "";
+  const rows = hearings.flatMap((hearing) => {
+    const day = (hearing.at || "").slice(0, 10);
+    if (day > newest) newest = day;
+    if (!day || day < from || day > to) return [];
+    const bill = billsById.get(hearing.billId);
+    if (!bill) return [];
+    const chamber = hearingChamber(hearing, bill);
+    if (query.chamber && chamber !== query.chamber) return [];
+    if (member && !bill.sponsors.some((sponsor) => sponsor.id === member.id)) return [];
+    // Every sponsor, in filing order. A sponsor who has left the roster has no
+    // name in the dump, and a prime sponsor is still the prime sponsor.
+    const listed = bill.sponsors.slice().sort((a, b) => a.seq - b.seq);
+    const prime = listed.find((sponsor) => sponsor.prime);
+    const nameOf = (name: string) => (name ? formatPerson(name) : "Not on the current roster");
+    return [
+      {
+        key: `${bill.id}|${hearing.at}|${hearing.kind}|${hearing.place}`,
+        chamber: chamberName(chamber),
+        billId: bill.id,
+        number: bill.number,
+        numberKey: bill.numberKey,
+        title: bill.title || "Title is not in the current bill table",
+        officialUrl: bill.officialUrl,
+        at: hearing.at,
+        day: weekdayLabel(day),
+        time: clock(hearing.at),
+        kind: kindLabel(hearing.kind),
+        place: roomOnly(hearing.place),
+        side: sponsorSide(bill.sponsors.map((sponsor) => sponsor.party)),
+        prime: prime ? nameOf(prime.name) : "",
+        sponsors: listed.map((sponsor) => ({
+          id: sponsor.id,
+          name: nameOf(sponsor.name),
+          linked: Boolean(sponsor.name),
+          party: partyMark(sponsor.party),
+          prime: sponsor.prime,
+          email: membersById.get(sponsor.id)?.email ?? "",
+        })),
+      },
+    ];
+  });
+
+  return {
+    today,
+    from,
+    to,
+    span: formatSpan(from, to),
+    rolling: !query.from && !query.to,
+    newest,
+    newestLabel: newest ? formatDay(newest) : "",
+    member: member ? { id: member.id, name: formatPerson(member.name) } : null,
+    rows,
+    members: members
+      .map((person) => ({
+        id: person.id,
+        name: formatPerson(person.name),
+        last: person.last,
+        chamber: chamberName(person.chamber),
+        party: partyMark(person.party),
+      }))
+      .sort((a, b) => a.last.localeCompare(b.last, "en", { sensitivity: "base" }) || a.name.localeCompare(b.name)),
+  };
 }

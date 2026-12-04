@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AheadRouteImport } from './routes/ahead'
 import { Route as BillsRouteImport } from './routes/bills'
 import { Route as HearingsRouteImport } from './routes/hearings'
 import { Route as MembersRouteImport } from './routes/members'
@@ -22,6 +23,11 @@ import { Route as MemberPersonIdRouteImport } from './routes/member.$personId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AheadRoute = AheadRouteImport.update({
+  id: '/ahead',
+  path: '/ahead',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillsRoute = BillsRouteImport.update({
@@ -67,6 +73,7 @@ const MemberPersonIdRoute = MemberPersonIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ahead': typeof AheadRoute
   '/bills': typeof BillsRoute
   '/hearings': typeof HearingsRoute
   '/members': typeof MembersRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ahead': typeof AheadRoute
   '/bills': typeof BillsRoute
   '/hearings': typeof HearingsRoute
   '/members': typeof MembersRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ahead': typeof AheadRoute
   '/bills': typeof BillsRoute
   '/hearings': typeof HearingsRoute
   '/members': typeof MembersRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ahead'
     | '/bills'
     | '/hearings'
     | '/members'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ahead'
     | '/bills'
     | '/hearings'
     | '/members'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/ahead'
     | '/bills'
     | '/hearings'
     | '/members'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AheadRoute: typeof AheadRoute
   BillsRoute: typeof BillsRoute
   HearingsRoute: typeof HearingsRoute
   MembersRoute: typeof MembersRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ahead': {
+      id: '/ahead'
+      path: '/ahead'
+      fullPath: '/ahead'
+      preLoaderRoute: typeof AheadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bills': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AheadRoute: AheadRoute,
   BillsRoute: BillsRoute,
   HearingsRoute: HearingsRoute,
   MembersRoute: MembersRoute,

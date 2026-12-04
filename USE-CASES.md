@@ -39,6 +39,7 @@ They do not come here to find their district, to file a bill, or to read testimo
 | They are trying to | They open |
 |---|---|
 | Attend a hearing | Speak |
+| Scan the next seven days, or one legislator's hearings | Week ahead |
 | See what changed | This week |
 | Find a bill or a topic | Bills, or the home search |
 | See a hearing that already happened | Past hearings |

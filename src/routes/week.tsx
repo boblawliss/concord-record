@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BillList } from "@/components/bill-row";
+import { BillList, type BillRowBill } from "@/components/bill-row";
 import { PageIntro, sectionClass } from "@/components/shell";
 import { loadWeek } from "@/lib/legislature/api";
 
@@ -53,7 +53,7 @@ function ActionList({
   days: Array<{
     day: string;
     label: string;
-    items: Array<{ id: string; number: string; title: string; plain: string; life: string }>;
+    items: BillRowBill[];
   }>;
   empty: string;
 }) {

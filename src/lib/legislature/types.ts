@@ -114,6 +114,16 @@ export type BillSearch = {
   page: number;
 };
 
+export type AheadSearch = {
+  /** First day of the range, YYYY-MM-DD in Concord time. Blank means today. */
+  from: string;
+  /** Last day of the range. Blank means six days after `from`. */
+  to: string;
+  chamber: "" | "H" | "S";
+  /** A member id: only bills that person sponsored or co-sponsored. */
+  member: string;
+};
+
 export type HearingSearch = {
   q: string;
   topic: string;

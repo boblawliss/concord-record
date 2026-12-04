@@ -4,6 +4,22 @@ Newest first. When you change one of these, add a new entry. Do not silently rew
 
 The date is when the choice was made in this project, not the legislative date of a bill.
 
+## 2026-12-04 — Week ahead is a table of the next seven days
+
+This week looks back. Week ahead (`/ahead`) looks forward: every bill hearing, executive session, and work session from today through six days out, in one sortable table. It sits beside This week in the menu. Speak stays, because it explains how to take part and lists the boards. Week ahead is for someone who wants to scan, filter, and sort.
+
+The filters are chamber (House and Senate by default), a date range (the next seven days by default, with a Today button), and a legislator. The legislator filter keeps bills that person sponsored or co-sponsored. The filters are in the address, so a filtered table can be shared. Sorting is not, because it is a way of reading, not a different list. Clicking a heading sorts by it first, and the earlier choices stay as tie-breakers. A sentence above the table spells out the whole order, and the headings in use carry 1, 2, 3, so a second sort does not look like it threw away the first. Undo last sort and Default sort go back. The default is chamber, then date and time.
+
+The page's one dry line is "Committees meet on short notice. This is the notice." It is about the calendar, not a bill or a member.
+
+A hearing's chamber is the chamber on its docket line. A hearing copied from the bill record takes the chamber of the bill's current committee.
+
+The prime sponsor carries the same R, D, or Both mark as a bill row. A colored dot was tried and was too hard to read. Clicking the name lists every sponsor, with the prime sponsor in bold italics and each email. There is no phone number, because the public dump has none.
+
+The summary is the official title, and it links to the bill. The bill text is a link to the official status page, which holds every version. The dump does not include a direct link to the current PDF, and this site does not guess one.
+
+When the range is empty because the record ends before it, the page says so and offers the last week in the record. It does not show that week as if it were the next one.
+
 ## 2026-12-04 — This week says old bills still in motion
 
 The second list on This week was titled "Still in motion." It is now "Old bills still in motion." The list and the rule that the finishes come first are unchanged.

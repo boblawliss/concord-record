@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { asQuery } from "./query";
-import type { BillSearch, HearingSearch } from "./types";
+import type { AheadSearch, BillSearch, HearingSearch } from "./types";
 
 function billSearch(input: unknown): BillSearch {
   const search = (input ?? {}) as Partial<BillSearch>;
@@ -73,6 +73,26 @@ export const loadUpcoming = createServerFn({ method: "GET" }).handler(async () =
   const { getUpcoming } = await import("./store.server");
   return getUpcoming();
 });
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function aheadSearch(input: unknown): AheadSearch {
+  const search = (input ?? {}) as Partial<Record<keyof AheadSearch, unknown>>;
+  const day = (value: unknown) => (typeof value === "string" && ISO_DAY.test(value) ? value : "");
+  return {
+    from: day(search.from),
+    to: day(search.to),
+    chamber: search.chamber === "H" || search.chamber === "S" ? search.chamber : "",
+    member: typeof search.member === "string" || typeof search.member === "number" ? String(search.member).replace(/\D/g, "").slice(0, 8) : "",
+  };
+}
+
+export const loadAhead = createServerFn({ method: "GET" })
+  .validator(aheadSearch)
+  .handler(async ({ data }) => {
+    const { getAhead } = await import("./store.server");
+    return getAhead(data);
+  });
 
 export const loadWeek = createServerFn({ method: "GET" }).handler(async () => {
   const { getWeek } = await import("./store.server");
