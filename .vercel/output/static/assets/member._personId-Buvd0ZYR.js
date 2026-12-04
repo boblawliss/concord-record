@@ -1,1 +1,0 @@
-import{s as e,t}from"./link-CbLTYCOY.js";var n=e(),r=()=>(0,n.jsxs)(`div`,{children:[(0,n.jsx)(`h1`,{className:`font-serif text-3xl font-medium`,children:`That member is not on the current roster.`}),(0,n.jsx)(t,{to:`/members`,search:{q:``},className:`mt-4 inline-block text-accent`,children:`Back to members`})]});export{r as notFoundComponent};
