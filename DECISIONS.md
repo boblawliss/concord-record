@@ -4,6 +4,10 @@ Newest first. When you change one of these, add a new entry. Do not silently rew
 
 The date is when the choice was made in this project, not the legislative date of a bill.
 
+## 2026-12-04 — This week says old bills still in motion
+
+The second list on This week was titled "Still in motion." It is now "Old bills still in motion." The list and the rule that the finishes come first are unchanged.
+
 ## 2026-12-04 — The favicon is the gold dome
 
 The old mark was three bars, which read as a menu. The icon is now the State House dome: slate, paper, and a gold roof. It is a symbol, not an illustration on the page.

@@ -32,7 +32,7 @@ function WeekPage() {
       />
       <div className="mt-10">
         <ActionList
-          title="Still in motion"
+          title="Old bills still in motion"
           count={data.movedCount}
           days={data.moved}
           empty={`No other bill was touched ${data.span}.`}
