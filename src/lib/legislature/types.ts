@@ -80,6 +80,8 @@ export type Member = {
   district: string;
   city: string;
   email: string;
+  /** Left the General Court, but still sponsored a bill on the record. */
+  former?: boolean;
   bills: { billId: string; prime: boolean; number: string }[];
   billCount: number;
 };

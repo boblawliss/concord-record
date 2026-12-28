@@ -4,6 +4,12 @@ Newest first. When you change one of these, add a new entry. Do not silently rew
 
 The date is when the choice was made in this project, not the legislative date of a bill.
 
+## 2026-12-28 — A refresh merges sessions instead of replacing them
+
+The gc.nh.gov dump now covers only the 2027 session, so a plain refresh deleted every 2025 and 2026 bill. The ingest now merges. Every bill year the dump publishes is replaced, and every other year stays as it was. Bill ids start with the year, so they never collide. Meetings are kept by id. A legislator who left but sponsored a bill on the record is kept and marked former. They are hidden from the Legislators directory, appear in a name search with a "Former" label, and keep a working page. The raw dumps of the earlier session are archived in `data/raw/2025-2026/`.
+
+No page names a year any more. A blank year in the bills address means the newest year on the record, and the Session year menu is built from the data, with "All years" at the end.
+
 ## 2026-12-04 — Week ahead is a table of the next seven days
 
 This week looks back. Week ahead (`/ahead`) looks forward: every bill hearing, executive session, and work session from today through six days out, in one sortable table. It sits beside This week in the menu. Speak stays, because it explains how to take part and lists the boards. Week ahead is for someone who wants to scan, filter, and sort.

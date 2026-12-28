@@ -17,7 +17,7 @@ export const Route = createFileRoute("/bill/$billId")({
   notFoundComponent: () => (
     <div>
       <h1 className="font-serif text-3xl font-medium">That bill is not in the record.</h1>
-      <Link to="/bills" search={{ q: "", topic: "", chamber: "", status: "", year: "2026", committee: "", moving: "moving", sort: "recent", page: 1 }} className="mt-4 inline-flex h-11 items-center text-accent">
+      <Link to="/bills" search={{ q: "", topic: "", chamber: "", status: "", year: "", committee: "", moving: "moving", sort: "recent", page: 1 }} className="mt-4 inline-flex h-11 items-center text-accent">
         Back to bills
       </Link>
     </div>
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/bill/$billId")({
 
 function BillPage() {
   const bill = Route.useLoaderData();
-  const year = bill.year === 2025 ? "2025" : "2026";
+  const year = String(bill.year);
 
   return (
     <article>
@@ -64,7 +64,7 @@ function BillPage() {
             <li key={topic}>
               <Link
                 to="/bills"
-                search={{ q: "", topic, chamber: "", status: "", year: "2026", committee: "", moving: "moving", sort: "recent", page: 1 }}
+                search={{ q: "", topic, chamber: "", status: "", year: "", committee: "", moving: "moving", sort: "recent", page: 1 }}
                 className={`inline-flex hover:bg-accent hover:text-accent-fg ${chipClass}`}
               >
                 {topic}

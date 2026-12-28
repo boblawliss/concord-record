@@ -5,6 +5,7 @@ import { Field, PageIntro, PageWord, Pager, SearchMark, buttonClass, controlClas
 import { loadBills } from "@/lib/legislature/api";
 import type { BillSearch } from "@/lib/legislature/types";
 import { asQuery, searchAction } from "@/lib/legislature/query";
+import { asYear } from "@/lib/legislature/years";
 
 const pageLink = pageLinkClass;
 const pageNext = pageNextClass;
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/bills")({
     topic: typeof search.topic === "string" ? search.topic : "",
     chamber: search.chamber === "H" || search.chamber === "S" ? search.chamber : "",
     status: typeof search.status === "string" ? search.status : "",
-    year: search.year === "2025" || search.year === 2025 ? "2025" : search.year === "all" ? "all" : "2026",
+    year: asYear(search.year),
     committee: typeof search.committee === "string" ? search.committee : "",
     moving: search.moving === "all" ? "all" : "moving",
     sort: search.sort === "number" ? "number" : "recent",
@@ -38,7 +39,7 @@ function BillsPage() {
         title="One page for the bill, not six."
         lede="The list opens on bills that are still moving. Each row is one sentence about where that bill stands. A switch shows laws and bills that already died."
       />
-      <BillFilters key={JSON.stringify({ ...search, page: 1 })} search={search} facets={data.facets} />
+      <BillFilters key={JSON.stringify({ ...search, page: 1 })} search={search} year={data.year} facets={data.facets} />
 
       <div className="mt-6">
         <BillsPager search={search} page={data.page} pages={data.pages} total={data.total} showSort />
@@ -48,7 +49,7 @@ function BillsPage() {
         <p className="mt-8 text-muted">
           {search.moving === "moving"
             ? "Nothing matched among bills still moving. Switch “Which bills” to everything on the record, or try a broader topic."
-            : "Nothing matched. Try a broader topic, or switch the session year to both."}
+            : "Nothing matched. Try a broader topic, or switch the session year to all years."}
         </p>
       ) : (
         <div className="mt-4">
@@ -65,10 +66,13 @@ function BillsPage() {
 
 function BillFilters({
   search,
+  year,
   facets,
 }: {
   search: BillSearch;
+  year: string;
   facets: {
+    years: { year: string; label: string }[];
     topics: string[];
     statuses: { code: string; name: string }[];
     committees: { code: string; name: string; chamber: string }[];
@@ -125,10 +129,13 @@ function BillFilters({
         </select>
       </Field>
       <Field label="Session year">
-        <select name="year" defaultValue={search.year} className={controlClass}>
-          <option value="2026">2026, with titles</option>
-          <option value="2025">2025, docket only</option>
-          <option value="all">Both years</option>
+        <select name="year" defaultValue={year} className={controlClass}>
+          {facets.years.map((choice) => (
+            <option key={choice.year} value={choice.year}>
+              {choice.label}
+            </option>
+          ))}
+          <option value="all">All years</option>
         </select>
       </Field>
       <Field label="Committee">

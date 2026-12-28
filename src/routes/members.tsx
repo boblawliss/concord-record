@@ -29,7 +29,7 @@ function MembersPage() {
       <PageIntro
         kicker="Legislators"
         title="Who filed it."
-        lede="The current House and Senate. Search a name to see the bills they sponsored. A town often matches the State House, where their mail goes, not the town they represent."
+        lede="The current House and Senate. Search a name to see the bills they sponsored. A member who has left still turns up in a search, marked Former, if they sponsored a bill on this record. A town often matches the State House, where their mail goes, not the town they represent."
       />
       <p className="mb-6 max-w-3xl text-sm text-muted">
         A town search here matches the mailing address, which is often the State House.{" "}
@@ -95,6 +95,7 @@ function MembersPage() {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{member.name}</span>
                       <SideMark side={member.party} />
+                      {member.former ? <span className="text-sm text-muted">Former</span> : null}
                     </span>
                     {place ? <span className="mt-1 block text-sm text-muted">{place}</span> : null}
                   </span>

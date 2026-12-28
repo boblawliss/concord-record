@@ -127,7 +127,8 @@ function AheadPage() {
     });
   };
 
-  const memberLabel = (person: Data["members"][number]) => `${person.name} (${person.chamber}${person.party ? `, ${person.party}` : ""})`;
+  const memberLabel = (person: Data["members"][number]) =>
+    `${person.name} (${person.chamber}${person.party ? `, ${person.party}` : ""}${person.former ? ", former" : ""})`;
   const memberByLabel = useMemo(() => new Map(data.members.map((person) => [memberLabel(person), person.id])), [data.members]);
   const chosen = data.member ? data.members.find((person) => person.id === data.member?.id) : undefined;
 

@@ -61,8 +61,27 @@ describe("the current snapshot", () => {
     assert.match(readMeta(file("meta.json")).generatedAt, /Z$/);
   });
 
+  it("keeps more than one session year", () => {
+    const years = new Set(bills.map((item) => item.year));
+    assert.ok(years.has(2025) && years.has(2026), "the 2025 and 2026 bills must survive a refresh");
+    assert.ok(years.size >= 3, "a later session is merged in beside them");
+  });
+
+  it("can name every sponsor, including legislators who have since left", () => {
+    const members = new Set(readMembers(file("members.json")).map((item) => item.id));
+    const missing = bills.flatMap((item) => item.sponsors.filter((sponsor) => sponsor.name && !members.has(sponsor.id)).map((sponsor) => `${item.id}:${sponsor.id}`));
+    assert.deepEqual(missing.slice(0, 5), []);
+  });
+
+  it("gives every docket a bill, and every hearing a bill", () => {
+    const ids = new Set(bills.map((item) => item.id));
+    assert.deepEqual(Object.keys(dockets).filter((id) => !ids.has(id)).slice(0, 5), []);
+    assert.deepEqual(readHearings(file("hearings.json")).filter((item) => !ids.has(item.billId)).slice(0, 5), []);
+  });
+
   it("still reads HB 112 as passed by the House and tabled by the Senate", () => {
-    const bill = bills.find((item) => item.number === "HB 112");
+    // Bill numbers start over each session, so name the session this one is from.
+    const bill = bills.find((item) => item.number === "HB 112" && item.year <= 2026);
     assert.ok(bill);
     const outcome = describeBill(bill, dockets[bill.id] ?? []);
     assert.equal(outcome.sentence, "Passed the House. The Senate laid it on the table.");

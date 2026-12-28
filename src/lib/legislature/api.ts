@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { asQuery } from "./query";
+import { asYear } from "./years";
 import type { AheadSearch, BillSearch, HearingSearch } from "./types";
 
 function billSearch(input: unknown): BillSearch {
   const search = (input ?? {}) as Partial<BillSearch>;
   const chamber = search.chamber === "H" || search.chamber === "S" ? search.chamber : "";
   const page = Number(search.page);
-  const year = search.year === "2025" || search.year === "all" ? search.year : "2026";
+  const year = asYear(search.year);
   const moving = search.moving === "all" ? "all" : "moving";
   return {
     q: asQuery(search.q, 200),

@@ -44,6 +44,7 @@ function MemberPage() {
       <p className="mt-2 text-muted">
         {[member.chamber, member.party, member.district ? `District ${member.district}` : "", place].filter(Boolean).join(" · ")}
       </p>
+      {member.former ? <p className="mt-2 text-sm font-medium text-muted">Former legislator. Not on the current roster, and the contact details may be out of date.</p> : null}
       {member.email ? (
         <p className="mt-2">
           <MailLink email={member.email} className="text-sm font-medium text-accent" />

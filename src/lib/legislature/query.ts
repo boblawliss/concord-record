@@ -3,8 +3,8 @@ export function asQuery(value: unknown, max: number): string {
   return text.slice(0, max);
 }
 
+// A blank year is the default: the newest session year on the record.
 const SEARCH_DEFAULTS: Record<string, string> = {
-  year: "2026",
   moving: "moving",
   sort: "recent",
   page: "1",

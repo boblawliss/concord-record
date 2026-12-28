@@ -14,7 +14,8 @@ describe("asQuery", () => {
     assert.equal(stringifySearch({ q: "6", page: 2 }), "?q=6&page=2");
     assert.equal(parseSearch("?q=%226%22").q, "6");
     assert.equal(parseSearch("?q=Lino+M.+Avellani").q, "Lino M. Avellani");
-    assert.equal(stringifySearch({ q: "", year: "2026", moving: "moving", sort: "recent", page: 1 }), "");
+    assert.equal(stringifySearch({ q: "", year: "", moving: "moving", sort: "recent", page: 1 }), "");
+    assert.equal(stringifySearch({ year: "2027" }), "?year=2027");
     assert.equal(stringifySearch({ year: "2025", moving: "all", sort: "number" }), "?year=2025&moving=all&sort=number");
     assert.equal(omitSearchValue("sort", "recent"), true);
   });

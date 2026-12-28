@@ -1,0 +1,48 @@
+﻿2|AGE|Agency Appropriations
+3|AGR|Agriculture
+4|ANI|Animals
+5|BAF|Banking and Finance
+6|BAI|Business and Industry
+7|CAC|CACR
+8|CAP|Corporations/Partnerships
+9|CCP|Crimes, Crim.Proc. & Corr.
+10|CHI|Children
+11|CIV|Civil Actions
+12|MIL|Military & Veterans' Affairs
+13|COU|Counties
+14|CTS|Courts and Procedure
+15|DIS|Discrimination
+16|DOM|Domestic Relations
+18|EDG|Education - General
+19|EDF|Education - Finance
+20|ENU|Energy and Utilities
+21|ELE|Elections
+25|ENC|Environment - Conservation
+26|ENA|Environment - Administration
+27|EPR|Employment
+29|FNG|Fish & Game
+30|GAM|Gambling
+32|INS|Insurance
+33|LAB|Liquor and Beer
+35|LEG|Legislature
+36|MEM|Memorials
+38|MOT|Motor Vehicles
+39|MUN|Municipalities
+40|OCC|Occupational Regulation
+41|PAR|Parks and Recreation
+43|POL|Police
+45|PRP|Property - Real and Personal
+46|PMH|Public and Mental Health
+49|RET|Retirement
+51|RTK|Right to Know
+52|STG|State Government
+56|TAL|Taxes - Local
+57|TAS|Taxes - State
+58|TRA|Transportation and Highways
+61|WAN|Waters and Navigation
+62|WMM|Welfare/Medicare/Medicaid
+63|WCU|Workers' Comp and Unemployment
+64|ZAP|Zoning and Planning
+65||Department of Corrections
+66||Regular Meeting
+67|FED|Federal and International Relations

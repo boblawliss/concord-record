@@ -5,6 +5,13 @@ Sources (all published by gc.nh.gov, no login):
   https://gc.nh.gov/dynamicdatadump/
   SOAP GetEvents on the House and Senate CalendarWS.asmx services
   eventDetails.aspx for room, building, and the bill agenda
+
+The dump only holds the session the General Court is working in. When it rolls
+over, the old bills vanish from the source. So a run MERGES: every bill year the
+dump publishes is replaced, and every other year already in src/data/legislature
+is kept as it was. Meetings are kept by id. A legislator who left but sponsored a
+bill on the record is kept and marked "former". The raw dumps of an earlier
+session are archived by hand under data/raw/<years>/ and are never re-read.
 """
 
 from __future__ import annotations
@@ -239,6 +246,21 @@ def code_name(table: dict[str, str], code: str) -> str:
     return table.get(code) or table.get(code.lstrip("0") or "0") or ""
 
 
+def read_previous(name: str, empty):
+    """The corpus file as the last run left it, or `empty` on a first run."""
+    path = OUT / name
+    if not path.exists():
+        return empty
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def union_by_code(previous: list[dict], current: list[dict]) -> list[dict]:
+    """Lookup rows from both runs. A code in both takes the newer row."""
+    merged = {item["code"]: item for item in previous}
+    merged.update({item["code"]: item for item in current})
+    return list(merged.values())
+
+
 def soap_events(path: str) -> list[dict]:
     body = """<?xml version="1.0" encoding="utf-8"?>
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="https://www.gencourt.state.nh.us/">
@@ -368,6 +390,16 @@ def topics_for(title: str, subject: str, committee_names: list[str]) -> list[str
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
+
+    # Read what is already published before anything is rewritten.
+    previous = {
+        "bills": read_previous("bills.json", []),
+        "dockets": read_previous("dockets.json", {}),
+        "hearings": read_previous("hearings.json", []),
+        "meetings": read_previous("meetings.json", []),
+        "members": read_previous("members.json", []),
+        "lookups": read_previous("lookups.json", {}),
+    }
 
     subjects: dict[str, str] = {}
     for row in dump("SubjectCodes.txt"):
@@ -637,7 +669,31 @@ def main() -> None:
                 "feeds": item["chambers"],
             }
         )
-    meetings.sort(key=lambda item: item["start"])
+    # The calendar service only returns a short window, so keep earlier meetings.
+    kept_meetings = {item["id"]: item for item in previous["meetings"]}
+    kept_meetings.update({item["id"]: item for item in meetings})
+    meetings = sorted(kept_meetings.values(), key=lambda item: item["start"])
+
+    # Merge sessions. Bill ids start with the year, so they never collide.
+    if not bills:
+        raise SystemExit("The dump held no bills, so nothing was written. Try again later.")
+    new_years = {bill["year"] for bill in bills}
+
+    def kept_year(key: str) -> bool:
+        return int(key.split("-", 1)[0]) not in new_years
+
+    bills = [bill for bill in previous["bills"] if bill["year"] not in new_years] + bills
+    for key, rows in previous["dockets"].items():
+        if kept_year(key):
+            dockets[key] = rows
+    hearings = [item for item in previous["hearings"] if kept_year(item["billId"])] + hearings
+    hearings.sort(key=lambda item: item["at"] or "0000")
+    print(
+        "years replaced:",
+        sorted(new_years),
+        "| years kept:",
+        sorted({bill["year"] for bill in bills} - new_years),
+    )
 
     member_bills: dict[str, list[dict]] = defaultdict(list)
     for bill in bills:
@@ -651,6 +707,16 @@ def main() -> None:
     for member in members_by_id.values():
         linked = member_bills.get(member["id"], [])
         members.append({**member, "bills": linked, "billCount": len(linked)})
+    # Someone who left still has bills on the record. Keep them, marked former,
+    # so the sponsor links on those bills keep working. Drop one with no bills.
+    for old in previous["members"]:
+        if old["id"] in members_by_id:
+            continue
+        linked = member_bills.get(old["id"], [])
+        if not linked:
+            continue
+        details = {key: value for key, value in old.items() if key not in {"bills", "billCount", "former"}}
+        members.append({**details, "former": True, "bills": linked, "billCount": len(linked)})
     members.sort(key=lambda item: (item["chamber"], item["last"], item["name"]))
 
     meta = {
@@ -678,12 +744,31 @@ def main() -> None:
     write("hearings.json", hearings)
     write("meetings.json", meetings)
     write("members.json", members)
+    old_lookups = previous["lookups"]
     write(
         "lookups.json",
         {
-            "subjects": [{"code": code, "name": name} for code, name in sorted(subjects.items(), key=lambda i: i[1]) if len(code) == 3 or code.isalpha()],
-            "committees": [{"code": code, "name": name} for code, name in sorted(committees.items(), key=lambda i: i[1])],
-            "general": [{"code": code, "name": name} for code, name in sorted(general.items()) if len(code) == 2],
+            "subjects": sorted(
+                union_by_code(
+                    old_lookups.get("subjects", []),
+                    [{"code": code, "name": name} for code, name in subjects.items() if len(code) == 3 or code.isalpha()],
+                ),
+                key=lambda item: item["name"],
+            ),
+            "committees": sorted(
+                union_by_code(
+                    old_lookups.get("committees", []),
+                    [{"code": code, "name": name} for code, name in committees.items()],
+                ),
+                key=lambda item: item["name"],
+            ),
+            "general": sorted(
+                union_by_code(
+                    old_lookups.get("general", []),
+                    [{"code": code, "name": name} for code, name in general.items() if len(code) == 2],
+                ),
+                key=lambda item: item["code"],
+            ),
             "topics": [name for name, _rule in TOPICS],
         },
     )
@@ -702,8 +787,11 @@ def main() -> None:
         seen_codes.add(code)
         subject_rows.append({"code": code, "name": name})
     subject_rows.sort(key=lambda item: item["name"])
-    lookups = json.loads((OUT / "lookups.json").read_text())
-    lookups["subjects"] = subject_rows
+    lookups = json.loads((OUT / "lookups.json").read_text(encoding="utf-8"))
+    lookups["subjects"] = sorted(
+        union_by_code(old_lookups.get("subjects", []), subject_rows),
+        key=lambda item: item["name"],
+    )
     write("lookups.json", lookups)
     write("meta.json", meta)
     print(json.dumps(meta, indent=2))

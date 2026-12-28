@@ -14,6 +14,7 @@ import { partyMark, sponsorSide } from "./side";
 import { formatPerson } from "./name";
 import { memberMatches, memberTerms } from "./member-query";
 import { compareBills } from "./sort";
+import { latestYear, matchesYear, yearOptions } from "./years";
 import type { Outcome } from "./plain";
 import type {
   AheadSearch,
@@ -32,6 +33,9 @@ const members = readMembers(membersRaw);
 const lookups = readLookups(lookupsRaw);
 lookups.topics.sort((a, b) => a.localeCompare(b));
 const meta = readMeta(metaRaw);
+// The record holds more than one session year. A blank year means the newest.
+const newestYear = latestYear(bills.map((bill) => bill.year));
+const yearChoices = yearOptions(bills);
 
 const billsById = new Map(bills.map((bill) => [bill.id, bill]));
 const membersById = new Map(members.map((member) => [member.id, member]));
@@ -121,8 +125,7 @@ function billHit(bill: Bill) {
 }
 
 function matchesBill(bill: Bill, query: BillSearch, terms: string[], compact: string): boolean {
-  if (query.year === "2026" && bill.year !== 2026) return false;
-  if (query.year === "2025" && bill.year !== 2025) return false;
+  if (!matchesYear(query.year, bill.year, newestYear)) return false;
   if (query.topic && !bill.topics.includes(query.topic)) return false;
   if (query.chamber && bill.origin !== query.chamber) return false;
   if (query.status && bill.generalCode !== query.status) return false;
@@ -147,7 +150,7 @@ export function getHome() {
   const upcoming = meetings.filter((meeting) => !meeting.cancelled && meeting.start.slice(0, 10) >= today);
   const topicCounts = lookups.topics.map((topic) => ({
     name: topic,
-    count: bills.filter((bill) => bill.year === 2026 && bill.titled && bill.topics.includes(topic) && outcomeFor(bill).moving).length,
+    count: bills.filter((bill) => bill.year === newestYear && bill.titled && bill.topics.includes(topic) && outcomeFor(bill).moving).length,
   }));
   const recent = bills
     .filter((bill) => bill.titled)
@@ -209,6 +212,8 @@ export function searchBills(query: BillSearch) {
     total: matched.length,
     page,
     pages,
+    // The year the list actually shows, so a blank year still selects the right option.
+    year: query.year || String(newestYear),
     items: matched.slice(start, start + PAGE).map(billHit),
     facets: facets(),
   };
@@ -225,6 +230,7 @@ function facets() {
     }
   }
   return {
+    years: yearChoices,
     topics: lookups.topics.slice().sort((a, b) => a.localeCompare(b)),
     statuses: [...statuses.entries()]
       .map(([code, name]) => ({ code, name }))
@@ -352,6 +358,8 @@ export function searchMembers(query: { q: string; chamber: string; county: strin
   const terms = memberTerms(query.q);
   const county = query.county.toLowerCase();
   const matched = members.filter((member) => {
+    // The directory is the current roster. A former member turns up in a search.
+    if (member.former && !terms.length) return false;
     if (query.chamber && member.chamber !== query.chamber) return false;
     if (county && member.county.toLowerCase() !== county) return false;
     return memberMatches(member, terms, formatPerson(member.name));
@@ -378,6 +386,7 @@ export function searchMembers(query: { q: string; chamber: string; county: strin
       district: member.district,
       city: member.city,
       billCount: member.billCount,
+      former: Boolean(member.former),
     })),
   };
 }
@@ -403,6 +412,7 @@ export function getMember(id: string) {
     district: member.district,
     city: member.city,
     email: member.email,
+    former: Boolean(member.former),
     bills: linked,
   };
 }
@@ -611,6 +621,7 @@ export function getAhead(query: AheadSearch) {
         last: person.last,
         chamber: chamberName(person.chamber),
         party: partyMark(person.party),
+        former: Boolean(person.former),
       }))
       .sort((a, b) => a.last.localeCompare(b.last, "en", { sensitivity: "base" }) || a.name.localeCompare(b.name)),
   };

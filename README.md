@@ -49,6 +49,8 @@ A refresh replaces the files. It does not insert rows. The files currently in th
 
 The ingest reads the public dump at `https://gc.nh.gov/dynamicdatadump/` plus the House and Senate calendar services. Run it with `python3 scripts/ingest-gc.py` from the repo root. It writes both `data/raw/` and `src/data/legislature/`.
 
+The dump only holds the session now in progress, so a run **merges** rather than replaces: every bill year the dump publishes is replaced, and every other year already in `src/data/legislature/` is kept. Meetings are kept by id. A legislator who left but sponsored a bill on the record is kept and marked `former`. Raw dumps of an earlier session are archived by hand under `data/raw/<years>/` (currently `data/raw/2025-2026/`) and are not re-read. Running the ingest twice gives the same result.
+
 ## Pages
 
 - **Home.** Search, then three doors: where you can still speak, what changed, and who represents your town. The town card leaves the site for Citizens Count. Topics below count bills that are still moving. Boards and commissions are lower on the page, not in the menu.

@@ -1,0 +1,10 @@
+﻿01|Belknap|Belk.
+02|Carroll|Carr.
+03|Cheshire|Ches.
+04|Coos|Coos
+05|Grafton|Graf.
+06|Hillsborough|Hills.
+07|Merrimack|Merr.
+08|Rockingham|Rock.
+09|Strafford|Straf.
+10|Sullivan|Sull.
