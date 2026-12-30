@@ -116,6 +116,13 @@ export type BillSearch = {
   page: number;
 };
 
+export type TableSearch = {
+  q: string;
+  chamber: "" | "H" | "S";
+  year: string;
+  moving: "moving" | "all";
+};
+
 export type AheadSearch = {
   /** First day of the range, YYYY-MM-DD in Concord time. Blank means today. */
   from: string;

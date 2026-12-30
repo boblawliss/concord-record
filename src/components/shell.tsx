@@ -6,10 +6,71 @@ const LINKS = [
   { to: "/week", label: "This week" },
   { to: "/ahead", label: "Week ahead" },
   { to: "/upcoming", label: "Speak" },
-  { to: "/bills", label: "Bills" },
+  { to: "/bills", label: "Bills", sub: [{ to: "/bills/table", label: "Table-View" }] },
   { to: "/hearings", label: "Past hearings" },
   { to: "/members", label: "Legislators" },
 ] as const;
+
+const navClass = (active: boolean) =>
+  active
+    ? "inline-flex h-11 items-center rounded-lg bg-accent px-3 text-sm font-medium whitespace-nowrap text-accent-fg"
+    : "inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-ink hover:bg-chip";
+
+/** A menu item with a submenu: opens on hover, focus, or the arrow button. */
+function NavWithSub({ link, pathname }: { link: { to: "/bills"; label: string; sub: readonly { to: "/bills/table"; label: string }[] }; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const onTable = pathname.startsWith("/bills/table");
+  const onBills = pathname === "/bills" || (pathname.startsWith("/bills/") && !onTable);
+  return (
+    <div
+      className="relative flex"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <Link
+        to={link.to}
+        search={{ q: "", topic: "", chamber: "", status: "", year: "", committee: "", moving: "moving", sort: "recent", page: 1 }}
+        aria-current={onBills ? "page" : undefined}
+        className={`${navClass(onBills || onTable)} rounded-r-none pr-1`} onClick={() => setOpen(false)}>
+        {link.label}
+      </Link>
+      <button
+        type="button"
+        aria-label={`${link.label} submenu`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+        className={`${navClass(onBills || onTable)} rounded-l-none px-2`}
+      >
+        <span aria-hidden="true" className="text-xs">
+          ▾
+        </span>
+      </button>
+      {open ? (
+        <ul className="absolute left-0 top-full z-20 min-w-40 rounded-xl border border-line bg-raised p-1 shadow-lg">
+          {link.sub.map((item) => (
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                aria-current={onTable ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                className="flex h-10 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-ink hover:bg-chip"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
 
 export function SideMark({ side, large = false }: { side: string; large?: boolean }) {
   if (side !== "R" && side !== "D" && side !== "both" && side !== "I") return null;
@@ -78,6 +139,7 @@ export function Shell({
           </Link>
           <nav className="flex flex-wrap gap-x-1 min-[840px]:flex-nowrap min-[840px]:justify-end" aria-label="Primary">
             {LINKS.map((link) => {
+              if ("sub" in link) return <NavWithSub key={link.to} link={link} pathname={pathname} />;
               const active = pathname === link.to || pathname.startsWith(`${link.to}/`);
               return (
                 <Link

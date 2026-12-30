@@ -23,6 +23,7 @@ import type {
   Hearing,
   HearingSearch,
   Meeting,
+  TableSearch,
 } from "./types";
 
 const bills = readBills(billsRaw);
@@ -530,6 +531,63 @@ export function getWeek() {
 
 function weekHit(bill: Bill, day: string) {
   return { ...billHit(bill), day };
+}
+
+/**
+ * One row per bill for the Bills Table-View. The next hearing is the earliest
+ * one today or later, if the record has one yet. Sorting happens in the page,
+ * so every matching bill is sent, not one page of them.
+ */
+export function getBillsTable(query: TableSearch) {
+  const today = todayInConcord();
+  const search: BillSearch = { q: query.q, topic: "", chamber: query.chamber, status: "", year: query.year, committee: "", moving: query.moving, sort: "number", page: 1 };
+  const terms = query.q
+    .toLowerCase()
+    .split(/\s+/)
+    .map((term) => term.trim())
+    .filter(Boolean);
+  const compact = query.q.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  const next = new Map<string, Hearing>();
+  for (const hearing of hearings) {
+    if (!hearing.at || hearing.at.slice(0, 10) < today) continue;
+    const held = next.get(hearing.billId);
+    if (!held || hearing.at < held.at) next.set(hearing.billId, hearing);
+  }
+
+  const rows = bills
+    .filter((bill) => matchesBill(bill, search, terms, compact))
+    .map((bill) => {
+      const hearing = next.get(bill.id);
+      return {
+        id: bill.id,
+        number: bill.number,
+        title: bill.title || "Title is not in the current bill table",
+        side: sponsorSide(bill.sponsors.map((sponsor) => sponsor.party)),
+        // Prime sponsor first, then the rest in filing order.
+        sponsors: bill.sponsors
+          .slice()
+          .sort((a, b) => Number(b.prime) - Number(a.prime) || a.seq - b.seq)
+          .map((sponsor) => ({
+            id: sponsor.id,
+            name: sponsor.name ? formatPerson(sponsor.name) : "Not on the current roster",
+            party: partyMark(sponsor.party),
+            prime: sponsor.prime,
+          })),
+        nextAt: hearing?.at ?? "",
+        nextDay: hearing ? weekdayLabel(hearing.at.slice(0, 10)) : "",
+        nextTime: hearing ? clock(hearing.at) : "",
+        nextPlace: hearing ? roomOnly(hearing.place) : "",
+      };
+    });
+
+  return {
+    year: query.year || String(newestYear),
+    total: rows.length,
+    withHearing: rows.filter((row) => row.nextAt).length,
+    rows,
+    facets: { years: yearChoices },
+  };
 }
 
 /** The longest range Week ahead will list at once. */

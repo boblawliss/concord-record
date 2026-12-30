@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { asQuery } from "./query";
 import { asYear } from "./years";
-import type { AheadSearch, BillSearch, HearingSearch } from "./types";
+import type { AheadSearch, BillSearch, HearingSearch, TableSearch } from "./types";
 
 function billSearch(input: unknown): BillSearch {
   const search = (input ?? {}) as Partial<BillSearch>;
@@ -95,7 +95,24 @@ export const loadAhead = createServerFn({ method: "GET" })
     return getAhead(data);
   });
 
-export const loadWeek = createServerFn({ method: "GET" }).handler(async () => {
+export function tableSearch(input: unknown): TableSearch {
+  const search = (input ?? {}) as Partial<Record<keyof TableSearch, unknown>>;
+  return {
+    q: asQuery(search.q, 200),
+    chamber: search.chamber === "H" || search.chamber === "S" ? search.chamber : "",
+    year: asYear(search.year),
+    moving: search.moving === "all" ? "all" : "moving",
+  };
+}
+
+export const loadBillsTable = createServerFn({ method: "GET" })
+  .validator(tableSearch)
+  .handler(async ({ data }) => {
+    const { getBillsTable } = await import("./store.server");
+    return getBillsTable(data);
+  });
+
+export const loadWeek =createServerFn({ method: "GET" }).handler(async () => {
   const { getWeek } = await import("./store.server");
   return getWeek();
 });
