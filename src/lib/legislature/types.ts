@@ -32,6 +32,8 @@ export type Bill = {
   lastAction: string;
   titled: boolean;
   officialUrl: string;
+  /** gc.nh.gov's id for the bill text. Blank for 2025 and 2026, where it is worked out. */
+  textId?: string;
 };
 
 export type DocketEntry = { at: string; body: string; text: string };

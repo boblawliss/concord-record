@@ -39,10 +39,17 @@ function BillPage() {
         {bill.year} session · LSR {bill.lsrNo || bill.lsr}
       </p>
       <div className="mt-3 flex items-start justify-between gap-4">
-        <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-2 font-serif text-4xl font-medium tracking-tight">
-          <BillNumber number={bill.number} label={false} />
-          <SideMark side={bill.side} large />
-        </h1>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+          <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-2 font-serif text-4xl font-medium tracking-tight">
+            <BillNumber number={bill.number} label={false} />
+            <SideMark side={bill.side} large />
+          </h1>
+          {bill.pdfUrl ? (
+            <Offsite href={bill.pdfUrl} className="text-base font-medium text-accent">
+              {bill.amended ? "Bill PDF (as amended)" : "Bill PDF"}
+            </Offsite>
+          ) : null}
+        </div>
         <div className="shrink-0 text-right">
           <ChamberWord number={bill.number} className="text-2xl text-muted" />
           <div className="mt-1">

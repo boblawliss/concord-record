@@ -246,6 +246,57 @@ def code_name(table: dict[str, str], code: str) -> str:
     return table.get(code) or table.get(code.lstrip("0") or "0") or ""
 
 
+def resolve_text_ids(bills: list[dict], previous: dict[str, dict]) -> None:
+    """
+    Give each bill the id gc.nh.gov uses for its text (billText.aspx?id=...).
+    For 2025 and 2026 the id is the LSR number followed by the year, with no
+    padding. From 2027 it is not derivable, so read it off the bill's own status
+    page once, and keep it on later runs.
+    """
+    pending: list[dict] = []
+    for bill in bills:
+        if bill["year"] <= 2026:
+            bill["textId"] = f"{int(bill['lsr'])}{bill['year']}"
+            continue
+        kept = previous.get(bill["id"], {}).get("textId")
+        if kept:
+            bill["textId"] = kept
+        else:
+            pending.append(bill)
+    if not pending:
+        return
+
+    def look_up(bill: dict) -> str:
+        page = fetch(bill["officialUrl"]).decode("utf-8", "replace")
+        match = re.search(r"billText\.aspx\?id=(\d+)", page)
+        return match.group(1) if match else ""
+
+    # Be gentle: the status pages throttle a burst of requests. Go a few at a
+    # time, and stop after a run of failures. Whatever is missing is looked up
+    # again on the next refresh, and until then that bill simply has no PDF link.
+    print(f"looking up text ids for {len(pending)} bills")
+    failures_in_a_row = 0
+    for start in range(0, len(pending), 3):
+        batch = pending[start : start + 3]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futures = {pool.submit(look_up, bill): bill for bill in batch}
+            for future in as_completed(futures):
+                bill = futures[future]
+                try:
+                    bill["textId"] = future.result()
+                    failures_in_a_row = 0
+                except Exception as exc:
+                    print("text id failed", bill["id"], exc)
+                    bill["textId"] = ""
+                    failures_in_a_row += 1
+        if failures_in_a_row >= 6:
+            print("too many failures in a row; the rest are left for the next refresh")
+            for bill in pending[start + 3 :]:
+                bill["textId"] = ""
+            return
+        time.sleep(0.5)
+
+
 def read_previous(name: str, empty):
     """The corpus file as the last run left it, or `empty` on a first run."""
     path = OUT / name
@@ -683,6 +734,7 @@ def main() -> None:
         return int(key.split("-", 1)[0]) not in new_years
 
     bills = [bill for bill in previous["bills"] if bill["year"] not in new_years] + bills
+    resolve_text_ids(bills, {bill["id"]: bill for bill in previous["bills"]})
     for key, rows in previous["dockets"].items():
         if kept_year(key):
             dockets[key] = rows
